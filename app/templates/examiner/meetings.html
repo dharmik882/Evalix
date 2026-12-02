@@ -1,0 +1,31 @@
+{% extends "examiner/base.html" %}
+{% block title %}Meetings | ExamSphere{% endblock %}
+{% block examiner_content %}
+<h1 class="h3 mb-3">Scheduled student meetings</h1>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Student</th><th>Examination</th><th>Scheduled time (UTC)</th><th>Meeting status</th><th>Link</th><th></th></tr></thead>
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.student.full_name }}</td>
+                <td>{{ booking.slot.examination.title }}</td>
+                <td>{{ booking.slot.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ booking.meeting_session.status|title if booking.meeting_session else "Not scheduled" }}</td>
+                <td>
+                    {% if booking.meeting_session and booking.meeting_session.meeting_link %}
+                        <a href="{{ booking.meeting_session.meeting_link }}" rel="noopener noreferrer">Open link</a>
+                    {% else %}
+                        <span class="text-muted">No link</span>
+                    {% endif %}
+                </td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('examiner.manage_meeting', booking_id=booking.id) }}">Manage</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-muted">No scheduled student meetings.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

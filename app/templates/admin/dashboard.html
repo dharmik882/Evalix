@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin dashboard | ExamSphere{% endblock %}
+{% block admin_content %}
+<h1 class="h3 mb-4">Admin dashboard</h1>
+<div class="row g-3">
+    {% for label, count in [
+        ("Courses", statistics.courses),
+        ("Examinations", statistics.examinations),
+        ("Examiners", statistics.examiners),
+        ("Students", statistics.students),
+        ("Examination slots", statistics.slots),
+        ("Bookings", statistics.bookings)
+    ] %}
+        <div class="col-sm-6 col-xl-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-muted">{{ label }}</h2>
+                    <p class="display-6 mb-0">{{ count }}</p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

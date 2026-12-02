@@ -1,0 +1,51 @@
+{% extends "student/base.html" %}
+{% block title %}Available examinations | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-3">Available examinations</h1>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-md-5">
+        <label class="form-label" for="q">Search by examination name</label>
+        <input class="form-control" id="q" name="q" value="{{ search_text }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="course_id">Course</label>
+        <select class="form-select" id="course_id" name="course_id">
+            <option value="">All courses</option>
+            {% for course in courses %}
+                <option value="{{ course.id }}"
+                    {% if selected_course_id == course.id %}selected{% endif %}>
+                    {{ course.course_code }} — {{ course.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="date">Examination date</label>
+        <input class="form-control" id="date" name="date" type="date"
+               value="{{ selected_date }}">
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Search</button>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Examination</th><th>Course</th><th>Schedule (UTC)</th><th>Duration</th><th>Marks</th><th></th></tr></thead>
+        <tbody>
+        {% for examination in examinations %}
+            <tr>
+                <td>{{ examination.title }}</td>
+                <td>{{ examination.course.course_code }}</td>
+                <td>{{ examination.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ examination.duration_minutes }} min</td>
+                <td>{{ examination.total_marks }}</td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('student.examination_detail', examination_id=examination.id) }}">Details</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-muted">No examinations are currently available for booking.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

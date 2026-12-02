@@ -1,0 +1,33 @@
+{% extends "examiner/base.html" %}
+{% block title %}{{ "Edit" if slot else "Create" }} slot | ExamSphere{% endblock %}
+{% block examiner_content %}
+{% set start_value = slot.starts_at if slot else none %}
+{% set end_value = slot.ends_at if slot else none %}
+<h1 class="h3 mb-2">{{ "Edit" if slot else "Create" }} examination slot</h1>
+<p class="text-muted">{{ examination.title }} — all times are UTC</p>
+<form method="post" class="col-lg-7">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="starts_at">Start date and time</label>
+        <input class="form-control" id="starts_at" name="starts_at"
+               type="datetime-local"
+               value="{{ form_data.get('starts_at', start_value.strftime('%Y-%m-%dT%H:%M') if start_value else '') }}"
+               required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="ends_at">End date and time</label>
+        <input class="form-control" id="ends_at" name="ends_at"
+               type="datetime-local"
+               value="{{ form_data.get('ends_at', end_value.strftime('%Y-%m-%dT%H:%M') if end_value else '') }}"
+               required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="capacity">Maximum student capacity</label>
+        <input class="form-control" id="capacity" name="capacity" type="number" min="1"
+               value="{{ form_data.get('capacity', slot.capacity if slot else 1) }}" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Save slot</button>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('examiner.examination_detail', examination_id=examination.id) }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+{% block title %}Examiner profile | ExamSphere{% endblock %}
+{% block admin_content %}
+<h1 class="h3 mb-3">{{ examiner.full_name }}</h1>
+<div class="card mb-4"><div class="card-body">
+    <p><strong>Email:</strong> {{ examiner.user.email }}</p>
+    <p><strong>Department:</strong> {{ examiner.department }}</p>
+    <p><strong>Contact:</strong> {{ examiner.contact_number }}</p>
+    <p><strong>Approval:</strong> {{ "Approved" if examiner.is_approved else "Pending" }}</p>
+    <p><strong>Account:</strong> {{ "Active" if examiner.user.is_active else "Inactive" }}</p>
+    <div class="d-flex gap-2">
+        {% if not examiner.is_approved %}
+            <form method="post" action="{{ url_for('admin.approve_examiner', examiner_id=examiner.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-success" type="submit">Approve examiner</button>
+            </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.toggle_examiner_active', examiner_id=examiner.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary" type="submit">
+                {{ "Deactivate" if examiner.user.is_active else "Reactivate" }} account
+            </button>
+        </form>
+    </div>
+</div></div>
+<div class="card mb-4">
+    <div class="card-header"><strong>Eligible courses</strong></div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('admin.update_examiner_courses', examiner_id=examiner.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row">
+                {% for course in courses %}
+                    <div class="col-md-6 col-lg-4 mb-2">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="course_ids"
+                                   value="{{ course.id }}"
+                                   {% if course in examiner.eligible_courses %}checked{% endif %}>
+                            <span class="form-check-label">{{ course.course_code }} — {{ course.name }}</span>
+                        </label>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No active courses are available.</p>
+                {% endfor %}
+            </div>
+            <button class="btn btn-outline-primary" type="submit">Save eligibility</button>
+        </form>
+    </div>
+</div>
+<h2 class="h5">Assigned examinations</h2>
+<div class="table-responsive mb-4">
+    <table class="table table-striped">
+        <thead><tr><th>Examination</th><th>Course</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for examination in examiner.examinations %}
+            <tr>
+                <td><a href="{{ url_for('admin.examination_detail', examination_id=examination.id) }}">{{ examination.title }}</a></td>
+                <td>{{ examination.course.course_code }}</td><td>{{ examination.status|title }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3" class="text-muted">No examinations assigned.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h2 class="h5">Examination slots</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Examination</th><th>Start (UTC)</th><th>End (UTC)</th><th>Bookings</th></tr></thead>
+        <tbody>
+        {% for slot in assigned_slots %}
+            <tr>
+                <td>{{ slot.examination.title }}</td>
+                <td>{{ slot.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.ends_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.bookings|length }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-muted">No slots created.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "examiner/base.html" %}
+{% block title %}{{ examination.title }} | Examiner | ExamSphere{% endblock %}
+{% block examiner_content %}
+<h1 class="h3">{{ examination.title }}</h1>
+<p class="text-muted">{{ examination.course.course_code }} — {{ examination.course.name }}</p>
+<div class="card mb-4">
+    <div class="card-body">
+        <p>{{ examination.description or "No description." }}</p>
+        <div class="row">
+            <div class="col-lg-6">
+                <p><strong>Status:</strong> {{ examination.status|title }}</p>
+                <p><strong>Examination schedule:</strong>
+                    {{ examination.starts_at.strftime("%Y-%m-%d %H:%M") }} –
+                    {{ examination.ends_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+                <p><strong>Duration:</strong> {{ examination.duration_minutes }} minutes</p>
+                <p><strong>Total marks:</strong> {{ examination.total_marks }}</p>
+            </div>
+            <div class="col-lg-6">
+                <p><strong>Slot creation:</strong>
+                    {{ examination.slot_creation_starts_at.strftime("%Y-%m-%d %H:%M") }} –
+                    {{ examination.slot_creation_ends_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+                <p><strong>Student booking:</strong>
+                    {{ examination.booking_starts_at.strftime("%Y-%m-%d %H:%M") }} –
+                    {{ examination.booking_ends_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+                <p><strong>Cancellation deadline:</strong>
+                    {{ examination.cancellation_deadline.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">My slots</h2>
+    <a class="btn btn-primary btn-sm"
+       href="{{ url_for('examiner.create_slot', examination_id=examination.id) }}">Create slot</a>
+</div>
+<div class="table-responsive mb-4">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Start (UTC)</th><th>End (UTC)</th><th>Capacity</th><th>Booked</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for slot in slots %}
+            <tr>
+                <td>{{ slot.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.ends_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.capacity }}</td>
+                <td>{{ slot.bookings|selectattr("status", "equalto", "booked")|list|length }}</td>
+                <td>{{ "Open" if slot.is_open else "Closed" }}</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('examiner.slot_bookings', slot_id=slot.id) }}">Students</a>
+                    {% if slot.id in editable_slot_ids %}
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{{ url_for('examiner.edit_slot', slot_id=slot.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('examiner.delete_slot', slot_id=slot.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-muted">No slots created for this examination.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card">
+    <div class="card-header"><strong>Evaluation rubric</strong></div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Criterion</th><th>Description</th><th>Maximum marks</th></tr></thead>
+            <tbody>
+            {% for criterion in examination.rubric %}
+                <tr><td>{{ criterion.criterion }}</td><td>{{ criterion.description or "—" }}</td><td>{{ criterion.max_score }}</td></tr>
+            {% else %}
+                <tr><td colspan="3" class="text-muted">No rubric criteria have been configured.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

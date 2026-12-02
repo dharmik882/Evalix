@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Examiners | ExamSphere{% endblock %}
+{% block admin_content %}
+<h1 class="h3 mb-3">Examiners</h1>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-6">
+        <input class="form-control" name="q" value="{{ search_text }}"
+               placeholder="Search name, email or department">
+    </div>
+    <div class="col-sm-3">
+        <select class="form-select" name="status">
+            <option value="">All examiners</option>
+            {% for status in ("pending", "approved", "inactive") %}
+                <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>
+                    {{ status|title }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Approval</th><th>Account</th><th></th></tr></thead>
+        <tbody>
+        {% for examiner in examiners %}
+            <tr>
+                <td>{{ examiner.full_name }}</td><td>{{ examiner.user.email }}</td>
+                <td>{{ examiner.department }}</td>
+                <td>{{ "Approved" if examiner.is_approved else "Pending" }}</td>
+                <td>{{ "Active" if examiner.user.is_active else "Inactive" }}</td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('admin.examiner_detail', examiner_id=examiner.id) }}">View</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center text-muted">No examiners found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

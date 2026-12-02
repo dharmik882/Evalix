@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}Examinations | ExamSphere{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Examinations</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin.create_examination') }}">Create examination</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-6">
+        <input class="form-control" name="q" value="{{ search_text }}"
+               placeholder="Search title or course">
+    </div>
+    <div class="col-sm-3">
+        <select class="form-select" name="status">
+            <option value="">All statuses</option>
+            {% for status in ("draft", "published", "completed", "cancelled") %}
+                <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>
+                    {{ "Active" if status == "published" else "Inactive" if status == "draft" else status|title }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Examination</th><th>Course</th><th>Schedule (UTC)</th><th>Status</th><th>Examiners</th><th></th></tr></thead>
+        <tbody>
+        {% for examination in examinations %}
+            <tr>
+                <td>{{ examination.title }}</td>
+                <td>{{ examination.course.course_code }}</td>
+                <td>{{ examination.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ "Active" if examination.status == "published" else "Inactive" if examination.status == "draft" else examination.status|title }}</td>
+                <td>{{ examination.examiners|length }}</td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('admin.examination_detail', examination_id=examination.id) }}">Manage</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center text-muted">No examinations found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

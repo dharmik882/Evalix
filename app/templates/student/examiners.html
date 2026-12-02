@@ -1,0 +1,25 @@
+{% extends "student/base.html" %}
+{% block title %}Choose examiner | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-2">Choose an examiner</h1>
+<p class="text-muted">{{ examination.title }}</p>
+<div class="row g-3">
+    {% for examiner, slots in examiner_slots %}
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">{{ examiner.full_name }}</h2>
+                    <p><strong>Department / specialization:</strong> {{ examiner.department }}</p>
+                    <p><strong>Available slots:</strong> {{ slots|length }}</p>
+                    <a class="btn btn-outline-primary"
+                       href="{{ url_for('student.examiner_slots', examination_id=examination.id, examiner_id=examiner.id) }}">
+                        View available times
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">There are no eligible examiners with available slots.</p>
+    {% endfor %}
+</div>
+{% endblock %}

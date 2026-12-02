@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+    <aside class="col-md-3 col-lg-2">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.courses') }}">Courses</a>
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.examinations') }}">Examinations</a>
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.examiners') }}">Examiners</a>
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.students') }}">Students</a>
+            <a class="list-group-item list-group-item-action"
+               href="{{ url_for('admin.bookings') }}">Bookings</a>
+        </div>
+    </aside>
+    <section class="col-md-9 col-lg-10">
+        {% block admin_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "student/base.html" %}
+{% block title %}My results | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-3">Published results</h1>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Examination</th><th>Course</th><th>Score</th><th>Published</th><th></th></tr></thead>
+        <tbody>
+        {% for evaluation in evaluations %}
+            <tr>
+                <td>{{ evaluation.booking.slot.examination.title }}</td>
+                <td>{{ evaluation.booking.slot.examination.course.course_code }}</td>
+                <td>{{ evaluation.total_score if evaluation.total_score is not none else "—" }}
+                    / {{ evaluation.booking.slot.examination.total_marks }}</td>
+                <td>{{ evaluation.submitted_at.strftime("%Y-%m-%d %H:%M") }} UTC</td>
+                <td><a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('student.result_detail', evaluation_id=evaluation.id) }}">Feedback</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-muted">No results have been published for your bookings.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

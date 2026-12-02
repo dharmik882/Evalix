@@ -1,0 +1,30 @@
+{% extends "student/base.html" %}
+{% block title %}Booking details | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-3">Booking details</h1>
+<div class="card"><div class="card-body">
+    <p><strong>Examination:</strong> {{ booking.slot.examination.title }}</p>
+    <p><strong>Course:</strong> {{ booking.slot.examination.course.course_code }} — {{ booking.slot.examination.course.name }}</p>
+    <p><strong>Examiner:</strong> {{ booking.slot.examiner.full_name }} ({{ booking.slot.examiner.department }})</p>
+    <p><strong>Scheduled time:</strong>
+        {{ booking.slot.starts_at.strftime("%Y-%m-%d %H:%M") }} –
+        {{ booking.slot.ends_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+    <p><strong>Booking status:</strong> {{ booking.status|title }}</p>
+    {% if booking.status == "cancelled" %}
+        <p><strong>Cancelled at:</strong> {{ booking.cancelled_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+    {% endif %}
+    {% if booking.meeting_session and booking.meeting_session.meeting_link and booking.meeting_session.status == "scheduled" %}
+        <p><strong>Meeting link:</strong>
+            <a href="{{ booking.meeting_session.meeting_link }}" rel="noopener noreferrer">Open meeting</a>
+        </p>
+    {% endif %}
+    {% if can_cancel %}
+        <form method="post" action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger" type="submit">Cancel booking</button>
+        </form>
+    {% elif booking.status == "booked" %}
+        <p class="text-muted mb-0">The cancellation deadline has passed.</p>
+    {% endif %}
+</div></div>
+{% endblock %}

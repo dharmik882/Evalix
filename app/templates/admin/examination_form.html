@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Edit" if examination else "Create" }} examination | ExamSphere{% endblock %}
+{% block admin_content %}
+{% set form = form_data %}
+<h1 class="h3 mb-4">{{ "Edit" if examination else "Create" }} examination</h1>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mb-3">
+                <label class="form-label" for="title">Examination title</label>
+                <input class="form-control" id="title" name="title" maxlength="150"
+                       value="{{ form.get('title', examination.title if examination else '') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="course_id">Course</label>
+                <select class="form-select" id="course_id" name="course_id" required>
+                    <option value="">Select a course</option>
+                    {% for course in courses %}
+                        <option value="{{ course.id }}"
+                            {% if form.get('course_id', examination.course_id if examination else '')|string == course.id|string %}selected{% endif %}>
+                            {{ course.course_code }} — {{ course.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3">{{ form.get('description', examination.description if examination else '') }}</textarea>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mb-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    {% for status in ("draft", "published", "completed", "cancelled") %}
+                        <option value="{{ status }}"
+                            {% if form.get('status', examination.status if examination else 'draft') == status %}selected{% endif %}>
+                            {{ "Active" if status == "published" else "Inactive" if status == "draft" else status|title }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Published means active; draft means inactive.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="duration_minutes">Duration per student (minutes)</label>
+                <input class="form-control" id="duration_minutes" name="duration_minutes"
+                       type="number" min="1"
+                       value="{{ form.get('duration_minutes', examination.duration_minutes if examination else 30) }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="total_marks">Total marks</label>
+                <input class="form-control" id="total_marks" name="total_marks"
+                       type="number" min="0.01" step="0.01"
+                       value="{{ form.get('total_marks', examination.total_marks if examination else 100) }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="examiner_ids">Assigned eligible examiners</label>
+                <select class="form-select" id="examiner_ids" name="examiner_ids" multiple size="5">
+                    {% for examiner in examiners %}
+                        <option value="{{ examiner.id }}"
+                            {% if examiner.id|string in form.getlist('examiner_ids') or (not form and examination and examiner in examination.examiners) %}selected{% endif %}>
+                            {{ examiner.full_name }} — {{ examiner.department }}
+                            ({{ examiner.eligible_courses|map(attribute="course_code")|join(", ") }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Only approved and active examiners can be newly assigned.</div>
+            </div>
+        </div>
+    </div>
+    <h2 class="h5 mt-3">Timeline (UTC)</h2>
+    <div class="row">
+        {% for field, label in [
+            ("starts_at", "Examination starts"),
+            ("ends_at", "Examination ends"),
+            ("slot_creation_starts_at", "Slot creation starts"),
+            ("slot_creation_ends_at", "Slot creation ends"),
+            ("booking_starts_at", "Student booking starts"),
+            ("booking_ends_at", "Student booking ends"),
+            ("cancellation_deadline", "Booking cancellation deadline")
+        ] %}
+            {% set existing_value = examination|attr(field) if examination else none %}
+            <div class="col-md-6 col-xl-4 mb-3">
+                <label class="form-label" for="{{ field }}">{{ label }}</label>
+                <input class="form-control" id="{{ field }}" name="{{ field }}"
+                       type="datetime-local"
+                       value="{{ form.get(field, existing_value.strftime('%Y-%m-%dT%H:%M') if existing_value else '') }}"
+                       required>
+            </div>
+        {% endfor %}
+        {% set release_value = examination.question_paper_releases_at if examination else none %}
+        <div class="col-md-6 col-xl-4 mb-3">
+            <label class="form-label" for="question_paper_releases_at">Question paper release</label>
+            <input class="form-control" id="question_paper_releases_at"
+                   name="question_paper_releases_at" type="datetime-local"
+                   value="{{ form.get('question_paper_releases_at', release_value.strftime('%Y-%m-%dT%H:%M') if release_value else '') }}">
+            <div class="form-text">Students can download the paper after this time if booked.</div>
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Save examination</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.examinations') }}">Cancel</a>
+</form>
+{% endblock %}

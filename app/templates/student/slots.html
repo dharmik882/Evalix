@@ -1,0 +1,25 @@
+{% extends "student/base.html" %}
+{% block title %}Available slots | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-2">Available times</h1>
+<p class="text-muted">{{ examination.title }} — {{ examiner.full_name }}</p>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Date and time (UTC)</th><th>End (UTC)</th><th>Places remaining</th><th></th></tr></thead>
+        <tbody>
+        {% for slot in slots %}
+            {% set active_bookings = slot.bookings|selectattr("status", "in", ("booked", "completed"))|list|length %}
+            <tr>
+                <td>{{ slot.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.ends_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.capacity - active_bookings }}</td>
+                <td><a class="btn btn-sm btn-primary"
+                       href="{{ url_for('student.confirm_booking', slot_id=slot.id) }}">Select</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-muted">No available times for this examiner.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

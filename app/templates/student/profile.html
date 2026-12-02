@@ -1,0 +1,32 @@
+{% extends "student/base.html" %}
+{% block title %}My profile | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-3">My profile</h1>
+<form method="post" class="col-lg-7">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="full_name">Full name</label>
+        <input class="form-control" id="full_name" name="full_name" maxlength="120" required
+               value="{{ form_data.get('full_name', profile.full_name) }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="contact_number">Contact number</label>
+        <input class="form-control" id="contact_number" name="contact_number" maxlength="30" required
+               value="{{ form_data.get('contact_number', profile.contact_number) }}">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" value="{{ profile.user.email }}" readonly>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Student ID</label>
+        <input class="form-control" value="{{ profile.student_id }}" readonly>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Course</label>
+        <input class="form-control"
+               value="{{ profile.course.course_code }} — {{ profile.course.name }}" readonly>
+    </div>
+    <button class="btn btn-primary" type="submit">Save profile</button>
+</form>
+{% endblock %}

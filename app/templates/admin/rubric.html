@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Rubric | ExamSphere{% endblock %}
+{% block admin_content %}
+<h1 class="h3 mb-1">Rubric: {{ examination.title }}</h1>
+<p class="text-muted">Maximum total: {{ examination.total_marks }} marks</p>
+<form class="card card-body mb-4" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="h5">Add criterion</h2>
+    <div class="row g-3">
+        <div class="col-md-5">
+            <label class="form-label" for="criterion">Criterion</label>
+            <input class="form-control" id="criterion" name="criterion" maxlength="120" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="max_score">Maximum marks</label>
+            <input class="form-control" id="max_score" name="max_score"
+                   type="number" min="0.01" step="0.01" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="description">Description</label>
+            <input class="form-control" id="description" name="description">
+        </div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary" type="submit">Add criterion</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Criterion</th><th>Description</th><th>Maximum marks</th><th>In use</th><th></th></tr></thead>
+        <tbody>
+        {% for item in examination.rubric %}
+            <tr>
+                <td>{{ item.criterion }}</td><td>{{ item.description or "—" }}</td>
+                <td>{{ item.max_score }}</td><td>{{ "Yes" if item.evaluation_details else "No" }}</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('admin.edit_rubric', criterion_id=item.id) }}"
+                       {% if item.evaluation_details %}aria-disabled="true" tabindex="-1"{% endif %}>Edit</a>
+                    <form method="post" action="{{ url_for('admin.delete_rubric', criterion_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit"
+                            {% if item.evaluation_details %}disabled{% endif %}>Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-muted">No criteria yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<a href="{{ url_for('admin.examination_detail', examination_id=examination.id) }}">Back to examination</a>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "student/base.html" %}
+{% block title %}Result details | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3">{{ evaluation.booking.slot.examination.title }} — result</h1>
+<p class="text-muted">{{ evaluation.booking.slot.examination.course.course_code }} ·
+    Published {{ evaluation.submitted_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+<div class="card mb-4"><div class="card-body">
+    <p><strong>Total score:</strong>
+        {{ evaluation.total_score if evaluation.total_score is not none else "—" }}
+        / {{ evaluation.booking.slot.examination.total_marks }}</p>
+    <p><strong>Examiner:</strong> {{ evaluation.examiner.full_name }}</p>
+    {% if evaluation.remarks %}<p><strong>Remarks:</strong> {{ evaluation.remarks }}</p>{% endif %}
+    {% if evaluation.observations %}<p><strong>Observations:</strong> {{ evaluation.observations }}</p>{% endif %}
+</div></div>
+<h2 class="h5">Rubric feedback</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Criterion</th><th>Score</th><th>Maximum</th><th>Comment</th></tr></thead>
+        <tbody>
+        {% for detail in evaluation.details %}
+            <tr>
+                <td>{{ detail.rubric_criterion.criterion }}</td>
+                <td>{{ detail.score }}</td>
+                <td>{{ detail.rubric_criterion.max_score }}</td>
+                <td>{{ detail.comment or "—" }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-muted">No criterion-level feedback was provided.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

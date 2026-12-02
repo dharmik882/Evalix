@@ -1,0 +1,46 @@
+{% extends "student/base.html" %}
+{% block title %}Student dashboard | ExamSphere{% endblock %}
+{% block student_content %}
+<h1 class="h3 mb-4">Welcome, {{ current_user.student_profile.full_name }}</h1>
+<div class="row g-3">
+    {% for label, count in [
+        ("Available examinations", statistics.examinations),
+        ("Available slots", statistics.slots),
+        ("Upcoming examinations", statistics.upcoming),
+        ("Total booked slots", statistics.bookings),
+        ("Published results", statistics.results)
+    ] %}
+        <div class="col-sm-6 col-xl">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-muted">{{ label }}</h2>
+                    <p class="display-6 mb-0">{{ count }}</p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h5 mb-0">Upcoming examinations</h2>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('student.bookings', view='upcoming') }}">View all</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Examination</th><th>Course</th><th>Scheduled time (UTC)</th><th>Examiner</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for booking in upcoming_bookings %}
+            <tr>
+                <td>{{ booking.slot.examination.title }}</td>
+                <td>{{ booking.slot.examination.course.course_code }}</td>
+                <td>{{ booking.slot.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ booking.slot.examiner.full_name }}</td>
+                <td>{{ booking.status|title }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-muted">You have no upcoming examinations.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<a class="btn btn-primary" href="{{ url_for('student.examinations') }}">Find an examination</a>
+{% endblock %}
