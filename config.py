@@ -1,9 +1,0 @@
-import os
-class Config:
-    SECRET_KEY = os.environ.get("EXAMSPHERE_SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = "sqlite:///examsphere.db"
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    ADMIN_USERNAME = os.environ.get("EXAMSPHERE_ADMIN_USERNAME")
-    ADMIN_EMAIL = os.environ.get("EXAMSPHERE_ADMIN_EMAIL")
-    ADMIN_PASSWORD = os.environ.get("EXAMSPHERE_ADMIN_PASSWORD")
-    MAX_CONTENT_LENGTH = 10 * 1024 * 1024
