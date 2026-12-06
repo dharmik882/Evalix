@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluations | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">Submitted evaluations</h1>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr>
+                <th>Student</th><th>Examination</th><th>Examiner</th>
+                <th>Total marks</th><th>Remarks</th><th>Criterion marks</th>
+                <th>Status</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for evaluation in evaluations %}
+            <tr>
+                <td>{{ evaluation.booking.student.student_profile.full_name if evaluation.booking.student.student_profile else evaluation.booking.student.username }}</td>
+                <td>{{ evaluation.booking.examination.title }}</td>
+                <td>{{ evaluation.booking.slot.examiner.examiner_profile.full_name if evaluation.booking.slot.examiner.examiner_profile else evaluation.booking.slot.examiner.username }}</td>
+                <td>{{ evaluation.marks_obtained }}</td>
+                <td>{{ evaluation.remarks or "—" }}</td>
+                <td>
+                    <ul class="mb-0 ps-3">
+                        {% for detail in evaluation.details %}
+                            <li>{{ detail.rubric_criterion.criterion_name }}: {{ detail.marks_awarded }} / {{ detail.rubric_criterion.maximum_marks }}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    {% if evaluation.is_published %}
+                        <span class="badge text-bg-success">Published</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Unpublished</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if evaluation.is_published %}
+                        <form method="post"
+                              action="{{ url_for('admin_evaluation_unpublish', evaluation_id=evaluation.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                Unpublish
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post"
+                              action="{{ url_for('admin_evaluation_publish', evaluation_id=evaluation.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-primary" type="submit">
+                                Publish
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="8">No evaluations have been submitted.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluations | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">Evaluations</h1>
+
+<section class="mb-4">
+    <h2 class="h4">Pending evaluations</h2>
+    <div class="table-responsive card shadow-sm">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Student</th><th>Examination</th><th>Slot</th><th></th></tr></thead>
+            <tbody>
+            {% for booking in pending_bookings %}
+                <tr>
+                    <td>{{ booking.student.student_profile.full_name if booking.student.student_profile else booking.student.username }}</td>
+                    <td>{{ booking.examination.title }}</td>
+                    <td>{{ booking.slot.start_time.strftime("%Y-%m-%d %H:%M") }}</td>
+                    <td><a class="btn btn-sm btn-primary" href="{{ url_for('examiner_evaluate_booking', booking_id=booking.id) }}">Evaluate</a></td>
+                </tr>
+            {% else %}
+                <tr><td class="text-center py-3" colspan="4">No pending evaluations.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section>
+    <h2 class="h4">Completed evaluations</h2>
+    <div class="table-responsive card shadow-sm">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Student</th><th>Examination</th><th>Total marks</th><th>Submitted</th></tr></thead>
+            <tbody>
+            {% for evaluation in completed_evaluations %}
+                <tr>
+                    <td>{{ evaluation.booking.student.student_profile.full_name if evaluation.booking.student.student_profile else evaluation.booking.student.username }}</td>
+                    <td>{{ evaluation.booking.examination.title }}</td>
+                    <td>{{ evaluation.marks_obtained }}</td>
+                    <td>{{ evaluation.evaluated_at.strftime("%Y-%m-%d %H:%M") if evaluation.evaluated_at else "—" }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="text-center py-3" colspan="4">No completed evaluations.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

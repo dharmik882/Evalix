@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Booking history | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Booking history</h1>
+{% if bookings %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Examination</th><th>Course</th><th>Examiner</th><th>Slot</th><th>Status</th><th>Booked at</th><th></th></tr></thead>
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.examination.title }}</td>
+                <td>{{ booking.examination.course.course_name }}</td>
+                <td>{{ booking.slot.examiner.examiner_profile.full_name }}</td>
+                <td>{{ booking.slot.start_time.strftime("%d %b %Y, %H:%M") }} – {{ booking.slot.end_time.strftime("%H:%M") }}</td>
+                <td>{{ booking.booking_status|title }}</td>
+                <td>{{ booking.booked_at.strftime("%d %b %Y, %H:%M") }}</td>
+                <td>
+                    {% if booking.booking_status == "active" and now < booking.examination.booking_end %}
+                    <form method="post" action="{{ url_for('student_cancel_booking', booking_id=booking.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="text-muted">You have no bookings yet.</p>
+{% endif %}
+{% endblock %}

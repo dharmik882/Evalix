@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit" if slot else "Create" }} slot | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">{{ "Edit" if slot else "Create" }} examination slot</h1>
+{% if not examinations %}
+    <div class="alert alert-info">
+        No published examinations currently have an open slot creation window.
+    </div>
+{% endif %}
+<form class="card card-body shadow-sm" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="examination_id">Assigned examination</label>
+        {% set selected_examination = request.form.get('examination_id', slot.examination_id|string if slot else '') %}
+        <select class="form-select" id="examination_id" name="examination_id" required>
+            <option value="">Choose an examination</option>
+            {% for examination in examinations %}
+                <option value="{{ examination.id }}" {% if selected_examination == examination.id|string %}selected{% endif %}>
+                    {{ examination.title }} — {{ examination.course.course_code }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="start_time">Start time</label>
+            <input class="form-control" id="start_time" name="start_time" type="datetime-local"
+                   value="{{ request.form.get('start_time', slot.start_time.strftime('%Y-%m-%dT%H:%M') if slot else '') }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="end_time">End time</label>
+            <input class="form-control" id="end_time" name="end_time" type="datetime-local"
+                   value="{{ request.form.get('end_time', slot.end_time.strftime('%Y-%m-%dT%H:%M') if slot else '') }}" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="capacity">Capacity</label>
+        <input class="form-control" id="capacity" name="capacity" type="number" min="1" step="1"
+               value="{{ request.form.get('capacity', slot.capacity if slot else '') }}" required>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit" {% if not examinations %}disabled{% endif %}>Save slot</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('examiner_slots') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

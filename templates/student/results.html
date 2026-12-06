@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Published results | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Published results</h1>
+{% if evaluations %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Examination</th><th>Course</th><th>Total marks</th><th>Evaluated at</th><th></th></tr></thead>
+        <tbody>
+        {% for evaluation in evaluations %}
+            <tr>
+                <td>{{ evaluation.booking.examination.title }}</td>
+                <td>{{ evaluation.booking.examination.course.course_name }}</td>
+                <td>{{ evaluation.marks_obtained }}</td>
+                <td>{{ evaluation.evaluated_at.strftime("%d %b %Y") }}</td>
+                <td><a class="btn btn-outline-primary btn-sm"
+                    href="{{ url_for('student_result_detail', evaluation_id=evaluation.id) }}">View feedback</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="text-muted">There are no published results for your bookings.</p>
+{% endif %}
+{% endblock %}

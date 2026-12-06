@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Examiners | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">Examiners</h1>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-8 col-md-5">
+        <label class="visually-hidden" for="examiner-search">Search examiners</label>
+        <input class="form-control" id="examiner-search" name="q" value="{{ search }}"
+               placeholder="Search name or employee ID">
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+    {% if search %}<div class="col-auto"><a class="btn btn-outline-secondary" href="{{ url_for('admin_examiners') }}">Clear</a></div>{% endif %}
+</form>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>Approval</th><th>Account</th><th></th></tr></thead>
+        <tbody>
+        {% for examiner in examiners %}
+            <tr>
+                <td>{{ examiner.examiner_profile.full_name }}</td>
+                <td>{{ examiner.examiner_profile.employee_id }}</td>
+                <td>{{ examiner.examiner_profile.department }}</td>
+                <td>{{ "Approved" if examiner.examiner_profile.is_approved else "Pending" }}</td>
+                <td>{{ "Active" if examiner.is_active else "Inactive" }}</td>
+                <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_examiner_detail', user_id=examiner.id) }}">View</a></td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="6">No examiners found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

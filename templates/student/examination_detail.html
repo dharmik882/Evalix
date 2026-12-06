@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ examination.title }} | Evalix{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('student_examinations') }}" class="btn btn-link px-0">← All examinations</a>
+<div class="card mb-4">
+    <div class="card-body">
+        <h1 class="h3">{{ examination.title }}</h1>
+        <p class="text-muted">{{ examination.course.course_code }} — {{ examination.course.course_name }}</p>
+        <p>{{ examination.description or "No description provided." }}</p>
+        <p><strong>Examination date:</strong> {{ examination.examination_date.strftime("%d %b %Y") }}</p>
+        <p class="mb-0"><strong>Booking window:</strong>
+            {{ examination.booking_start.strftime("%d %b %Y %H:%M") }} –
+            {{ examination.booking_end.strftime("%d %b %Y %H:%M") }}
+            {% if booking_open %}<span class="badge text-bg-success ms-2">Open</span>
+            {% else %}<span class="badge text-bg-secondary ms-2">Closed</span>{% endif %}
+        </p>
+    </div>
+</div>
+<h2 class="h5">Examiners with slots</h2>
+{% if examiners %}
+    <div class="row g-3">
+    {% for examiner in examiners %}
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6">{{ examiner.examiner_profile.full_name }}</h3>
+                <p class="mb-3">{{ examiner.examiner_profile.department }} ·
+                    Employee ID: {{ examiner.examiner_profile.employee_id }}</p>
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{{ url_for('student_available_slots', examination_id=examination.id, examiner_id=examiner.id) }}">View available slots</a>
+            </div></div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No approved examiners have created slots for this examination.</p>
+{% endif %}
+{% endblock %}

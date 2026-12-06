@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Booked students | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">Booked students</h1>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-8 col-md-5">
+        <label class="visually-hidden" for="student-search">Search students</label>
+        <input class="form-control" id="student-search" name="q" value="{{ search }}"
+               placeholder="Search student name or ID">
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+    {% if search %}<div class="col-auto"><a class="btn btn-outline-secondary" href="{{ url_for('examiner_students') }}">Clear</a></div>{% endif %}
+</form>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr><th>Student</th><th>Student ID</th><th>Examination</th><th>Slot time</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.student.student_profile.full_name if booking.student.student_profile else booking.student.username }}</td>
+                <td>{{ booking.student.student_profile.student_id if booking.student.student_profile else "—" }}</td>
+                <td>{{ booking.examination.title }}</td>
+                <td>{{ booking.slot.start_time.strftime("%Y-%m-%d %H:%M") }} – {{ booking.slot.end_time.strftime("%H:%M") }}</td>
+                <td>{{ booking.booking_status|title }}</td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="5">No students are booked in your slots.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

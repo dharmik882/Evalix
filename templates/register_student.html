@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Student registration | Evalix{% endblock %}
+
+{% block content %}
+    <h1>Student registration</h1>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p>
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text"
+                   value="{{ request.form.get('username', '') }}" required>
+        </p>
+        <p>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email"
+                   value="{{ request.form.get('email', '') }}" required>
+        </p>
+        <p>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required>
+        </p>
+        <p>
+            <label for="student_id">Student ID</label>
+            <input id="student_id" name="student_id" type="text"
+                   value="{{ request.form.get('student_id', '') }}" required>
+        </p>
+        <p>
+            <label for="full_name">Full name</label>
+            <input id="full_name" name="full_name" type="text"
+                   value="{{ request.form.get('full_name', '') }}" required>
+        </p>
+        <p>
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" name="phone" type="tel"
+                   value="{{ request.form.get('phone', '') }}">
+        </p>
+        <button type="submit">Create student account</button>
+    </form>
+{% endblock %}

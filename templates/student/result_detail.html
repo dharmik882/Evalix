@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Result details | Evalix{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('student_results') }}" class="btn btn-link px-0">← Published results</a>
+<div class="card">
+    <div class="card-body">
+        <h1 class="h3">{{ evaluation.booking.examination.title }}</h1>
+        <p class="text-muted">{{ evaluation.booking.examination.course.course_name }}</p>
+        <p><strong>Total marks:</strong> {{ evaluation.marks_obtained }}</p>
+        <h2 class="h5 mt-4">Rubric breakdown</h2>
+        {% if evaluation.details %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th>Criterion</th><th>Marks awarded</th><th>Maximum marks</th></tr></thead>
+                <tbody>
+                {% for detail in evaluation.details %}
+                    <tr>
+                        <td>{{ detail.rubric_criterion.criterion_name }}</td>
+                        <td>{{ detail.marks_awarded }}</td>
+                        <td>{{ detail.rubric_criterion.maximum_marks }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted">No criterion breakdown is available.</p>
+        {% endif %}
+        <h2 class="h5 mt-4">Examiner remarks</h2>
+        <p>{{ evaluation.remarks or "No remarks provided." }}</p>
+    </div>
+</div>
+{% endblock %}

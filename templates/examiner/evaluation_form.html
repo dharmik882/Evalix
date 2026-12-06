@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate student | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-1">Evaluate student</h1>
+<p class="text-secondary mb-3">
+    {{ booking.student.student_profile.full_name if booking.student.student_profile else booking.student.username }}
+    — {{ booking.examination.title }}
+</p>
+<form class="card card-body shadow-sm" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="h5">Rubric marks</h2>
+    {% for criterion in criteria %}
+    <div class="mb-3">
+        <label class="form-label" for="marks_{{ criterion.id }}">
+            {{ criterion.criterion_name }} <span class="text-secondary">(maximum {{ criterion.maximum_marks }})</span>
+        </label>
+        {% if criterion.description %}<div class="form-text mb-1">{{ criterion.description }}</div>{% endif %}
+        <input class="form-control" id="marks_{{ criterion.id }}" name="marks_{{ criterion.id }}"
+               type="number" min="0" max="{{ criterion.maximum_marks }}" step="0.01"
+               value="{{ request.form.get('marks_' ~ criterion.id, '') }}" required>
+    </div>
+    {% endfor %}
+    <div class="mb-3">
+        <label class="form-label" for="remarks">Remarks</label>
+        <textarea class="form-control" id="remarks" name="remarks" rows="4">{{ request.form.get('remarks', '') }}</textarea>
+    </div>
+    <div class="alert alert-info">The total is calculated from the criterion marks when you submit. Submitted evaluations cannot be edited.</div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Submit evaluation</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('examiner_evaluations') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

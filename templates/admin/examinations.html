@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Examinations | Evalix{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Examinations</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin_examination_create') }}">Add examination</a>
+</div>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead><tr><th>Examination</th><th>Course</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for examination in examinations %}
+            <tr>
+                <td>{{ examination.title }}</td>
+                <td>{{ examination.course.course_code }} — {{ examination.course.course_name }}</td>
+                <td>{{ examination.examination_date.strftime("%Y-%m-%d") }}</td>
+                <td><span class="badge text-bg-{{ 'success' if examination.is_published else 'secondary' }}">{{ "Published" if examination.is_published else "Draft" }}</span></td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_examination_edit', examination_id=examination.id) }}">Edit</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_rubrics', examination_id=examination.id) }}">Rubrics</a>
+                        {% if examination.question_paper_path %}
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_question_paper', examination_id=examination.id) }}">PDF</a>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('admin_examination_publish', examination_id=examination.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-{{ 'warning' if examination.is_published else 'success' }}" type="submit">{{ "Unpublish" if examination.is_published else "Publish" }}</button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin_examination_delete', examination_id=examination.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="5">No examinations have been added.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Assigned examinations | Evalix{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Assigned examinations</h1>
+    <a class="btn btn-primary" href="{{ url_for('examiner_slot_create') }}">Create a slot</a>
+</div>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr><th>Examination</th><th>Course</th><th>Examination date</th><th>Slot creation window</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for examination in examinations %}
+            <tr>
+                <td>{{ examination.title }}</td>
+                <td>{{ examination.course.course_code }} — {{ examination.course.course_name }}</td>
+                <td>{{ examination.examination_date.strftime("%Y-%m-%d") }}</td>
+                <td>{{ examination.slot_creation_start.strftime("%Y-%m-%d %H:%M") }} – {{ examination.slot_creation_end.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ "Published" if examination.is_published else "Existing slots" }}</td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="5">No published examinations currently have an open slot creation window.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

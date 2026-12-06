@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Available slots | Evalix{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('student_examination_detail', examination_id=examination.id) }}"
+   class="btn btn-link px-0">← {{ examination.title }}</a>
+<h1 class="h3">Available slots</h1>
+<p>Examiner: <strong>{{ examiner.examiner_profile.full_name }}</strong>
+    ({{ examiner.examiner_profile.department }})</p>
+{% if not booking_open %}
+    <div class="alert alert-info">The booking window for this examination is closed.</div>
+{% elif available_slots %}
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Available capacity</th><th></th></tr></thead>
+            <tbody>
+            {% for slot, remaining_capacity in available_slots %}
+                <tr>
+                    <td>{{ slot.start_time.strftime("%d %b %Y") }}</td>
+                    <td>{{ slot.start_time.strftime("%H:%M") }}</td>
+                    <td>{{ slot.end_time.strftime("%H:%M") }}</td>
+                    <td>{{ examiner.examiner_profile.full_name }}</td>
+                    <td>{{ remaining_capacity }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('student_book_slot', examination_id=examination.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                            <input type="hidden" name="examiner_id" value="{{ examiner.id }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Book this slot</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="text-muted">There are no bookable slots for this examiner right now.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}My profile | Evalix{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My profile</h1>
+    <a class="btn btn-primary" href="{{ url_for('student_profile_edit') }}">Edit profile</a>
+</div>
+<div class="card"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">{{ profile.full_name }}</dd>
+        <dt class="col-sm-3">Student ID</dt><dd class="col-sm-9">{{ profile.student_id }}</dd>
+        <dt class="col-sm-3">Registered email</dt><dd class="col-sm-9">{{ profile.user.email }}</dd>
+        <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ profile.phone or "Not provided" }}</dd>
+    </dl>
+</div></div>
+{% endblock %}

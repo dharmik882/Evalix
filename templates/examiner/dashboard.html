@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner dashboard | Evalix{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2">Examiner dashboard</h1>
+    <p class="text-secondary mb-0">Welcome, {{ current_user.examiner_profile.full_name }}.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    {% set cards = [
+        ("Assigned examinations", statistics.examinations),
+        ("Slots created", statistics.slots),
+        ("Active booked students", statistics.booked_students),
+        ("Pending evaluations", statistics.pending_evaluations),
+        ("Completed evaluations", statistics.completed_evaluations)
+    ] %}
+    {% for label, count in cards %}
+    <div class="col-6 col-lg">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <p class="text-secondary mb-1">{{ label }}</p>
+                <p class="display-6 mb-0">{{ count }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5">Available and assigned examinations</h2>
+        <p class="text-secondary">Published examinations appear while their slot creation window is open. Examinations with your existing slots remain listed afterward.</p>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr><th>Examination</th><th>Course</th><th>Date</th><th>Slot creation window</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                {% for examination in examinations %}
+                    <tr>
+                        <td>{{ examination.title }}</td>
+                        <td>{{ examination.course.course_code }} — {{ examination.course.course_name }}</td>
+                        <td>{{ examination.examination_date.strftime("%Y-%m-%d") }}</td>
+                        <td>{{ examination.slot_creation_start.strftime("%Y-%m-%d %H:%M") }} – {{ examination.slot_creation_end.strftime("%Y-%m-%d %H:%M") }}</td>
+                        <td>{{ "Published" if examination.is_published else "Existing slots" }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td class="text-center py-3" colspan="5">No published examinations currently have an open slot creation window.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5">Examiner tools</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="{{ url_for('examiner_examinations') }}">Assigned examinations</a>
+            <a class="btn btn-outline-primary" href="{{ url_for('examiner_slots') }}">My slots</a>
+            <a class="btn btn-outline-primary" href="{{ url_for('examiner_students') }}">Booked students</a>
+            <a class="btn btn-outline-primary" href="{{ url_for('examiner_evaluations') }}">Evaluations</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

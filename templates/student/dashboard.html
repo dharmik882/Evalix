@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Student dashboard</h1>
+<div class="row g-3">
+    <div class="col-md-6 col-xl">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-muted">Available examinations</h2>
+            <p class="display-6 mb-0">{{ statistics.examinations }}</p>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-muted">Active bookings</h2>
+            <p class="display-6 mb-0">{{ statistics.active_bookings }}</p>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-muted">Cancelled bookings</h2>
+            <p class="display-6 mb-0">{{ statistics.cancelled_bookings }}</p>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-muted">Upcoming examinations</h2>
+            <p class="display-6 mb-0">{{ statistics.upcoming_examinations }}</p>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-muted">Published results</h2>
+            <p class="display-6 mb-0">{{ statistics.published_results }}</p>
+        </div></div>
+    </div>
+</div>
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-primary" href="{{ url_for('student_examinations') }}">Browse examinations</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('student_schedule') }}">Upcoming schedule</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('student_booking_history') }}">Booking history</a>
+</div>
+{% endblock %}

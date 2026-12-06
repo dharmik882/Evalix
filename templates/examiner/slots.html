@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}My slots | Evalix{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">My examination slots</h1>
+    <a class="btn btn-primary" href="{{ url_for('examiner_slot_create') }}">Create slot</a>
+</div>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr><th>Examination</th><th>Start</th><th>End</th><th>Capacity</th><th>Bookings</th><th>Open</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for slot in slots %}
+            <tr>
+                <td>{{ slot.examination.title }}</td>
+                <td>{{ slot.start_time.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.end_time.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ slot.capacity }}</td>
+                <td>{{ slot.bookings|length }}</td>
+                <td>{{ "Yes" if slot.is_open else "No" }}</td>
+                <td class="text-nowrap">
+                    {% if slot.bookings|selectattr("booking_status", "equalto", "active")|list|length == 0 %}
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner_slot_edit', slot_id=slot.id) }}">Edit</a>
+                        {% if not slot.bookings %}
+                        <form class="d-inline" method="post" action="{{ url_for('examiner_slot_delete', slot_id=slot.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-secondary">Has active bookings</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="7">You have not created any slots.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

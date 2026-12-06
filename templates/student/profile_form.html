@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Edit profile</h1>
+<div class="card"><div class="card-body">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+            <label class="form-label" for="full_name">Full name</label>
+            <input class="form-control" id="full_name" name="full_name" maxlength="120"
+                   value="{{ profile.full_name }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="phone">Phone number</label>
+            <input class="form-control" id="phone" name="phone" maxlength="30"
+                   value="{{ profile.phone or '' }}">
+        </div>
+        <p class="text-muted">Student ID and registered email cannot be changed here.</p>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('student_profile') }}">Cancel</a>
+    </form>
+</div></div>
+{% endblock %}

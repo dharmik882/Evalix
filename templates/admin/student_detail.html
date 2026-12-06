@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Student details | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">Student details</h1>
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">{{ student.student_profile.full_name }}</dd>
+            <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ student.username }}</dd>
+            <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ student.email }}</dd>
+            <dt class="col-sm-3">Student ID</dt><dd class="col-sm-9">{{ student.student_profile.student_id }}</dd>
+            <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ student.student_profile.phone or "—" }}</dd>
+            <dt class="col-sm-3">Account</dt><dd class="col-sm-9">{{ "Active" if student.is_active else "Inactive" }}</dd>
+        </dl>
+    </div>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('admin_students') }}">Back to students</a>
+{% endblock %}

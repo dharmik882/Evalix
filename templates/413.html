@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Upload too large | Evalix{% endblock %}
+
+{% block content %}
+<div class="alert alert-danger">
+    <h1 class="h4">Upload too large</h1>
+    <p class="mb-0">Question paper uploads must be no larger than 5 MB.</p>
+</div>
+<a class="btn btn-outline-primary" href="{{ url_for('admin_examinations') }}">Back to examinations</a>
+{% endblock %}

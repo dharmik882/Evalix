@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Courses | Evalix{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Courses</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin_course_create') }}">Add course</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-8 col-md-5">
+        <label class="visually-hidden" for="course-search">Search courses</label>
+        <input class="form-control" id="course-search" name="q" value="{{ search }}"
+               placeholder="Search course code or name">
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+    {% if search %}<div class="col-auto"><a class="btn btn-outline-secondary" href="{{ url_for('admin_courses') }}">Clear</a></div>{% endif %}
+</form>
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead><tr><th>Code</th><th>Course name</th><th>Description</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for course in courses %}
+            <tr>
+                <td>{{ course.course_code }}</td>
+                <td>{{ course.course_name }}</td>
+                <td>{{ course.description or "—" }}</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_course_edit', course_id=course.id) }}">Edit</a>
+                    <form class="d-inline" method="post" action="{{ url_for('admin_course_delete', course_id=course.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td class="text-center py-4" colspan="4">No courses found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

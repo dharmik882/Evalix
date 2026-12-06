@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit" if criterion else "Add" }} criterion | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-1">{{ "Edit" if criterion else "Add" }} rubric criterion</h1>
+<p class="text-secondary mb-3">{{ examination.title }}</p>
+<form class="card card-body shadow-sm" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="criterion_name">Criterion name</label>
+        <input class="form-control" id="criterion_name" name="criterion_name" maxlength="120"
+               value="{{ request.form.get('criterion_name', criterion.criterion_name if criterion else '') }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3">{{ request.form.get('description', criterion.description if criterion else '') }}</textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="maximum_marks">Maximum marks</label>
+        <input class="form-control" id="maximum_marks" name="maximum_marks" type="number"
+               min="0.01" step="0.01"
+               value="{{ request.form.get('maximum_marks', criterion.maximum_marks if criterion else '') }}" required>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save criterion</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin_rubrics', examination_id=examination.id) }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

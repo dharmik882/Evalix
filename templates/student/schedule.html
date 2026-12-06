@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Upcoming schedule | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Upcoming examination schedule</h1>
+{% if bookings %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Date</th><th>Examination</th><th>Course</th><th>Examiner</th><th>Slot</th></tr></thead>
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.examination.examination_date.strftime("%d %b %Y") }}</td>
+                <td>{{ booking.examination.title }}</td>
+                <td>{{ booking.examination.course.course_name }}</td>
+                <td>{{ booking.slot.examiner.examiner_profile.full_name }}</td>
+                <td>{{ booking.slot.start_time.strftime("%H:%M") }} – {{ booking.slot.end_time.strftime("%H:%M") }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="text-muted">You have no upcoming active examination bookings.</p>
+{% endif %}
+{% endblock %}

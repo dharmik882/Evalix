@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit" if examination else "Add" }} examination | Evalix{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">{{ "Edit" if examination else "Add" }} examination</h1>
+<form class="card card-body shadow-sm" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="course_id">Course</label>
+        {% set selected_course = request.form.get('course_id', examination.course_id|string if examination else '') %}
+        <select class="form-select" id="course_id" name="course_id" required>
+            <option value="">Choose a course</option>
+            {% for course in courses %}
+                <option value="{{ course.id }}" {% if selected_course == course.id|string %}selected{% endif %}>{{ course.course_code }} — {{ course.course_name }}</option>
+            {% endfor %}
+        </select>
+        {% if not courses %}<div class="form-text text-danger">Create a course before adding an examination.</div>{% endif %}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="title">Title</label>
+        <input class="form-control" id="title" name="title" maxlength="150"
+               value="{{ request.form.get('title', examination.title if examination else '') }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3">{{ request.form.get('description', examination.description if examination else '') }}</textarea>
+    </div>
+    <div class="row g-3">
+        {% for field, label, old_value in [
+            ("slot_creation_start", "Slot creation starts", examination.slot_creation_start.strftime("%Y-%m-%dT%H:%M") if examination else ""),
+            ("slot_creation_end", "Slot creation ends", examination.slot_creation_end.strftime("%Y-%m-%dT%H:%M") if examination else ""),
+            ("booking_start", "Booking starts", examination.booking_start.strftime("%Y-%m-%dT%H:%M") if examination else ""),
+            ("booking_end", "Booking ends", examination.booking_end.strftime("%Y-%m-%dT%H:%M") if examination else "")
+        ] %}
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ field }}">{{ label }}</label>
+            <input class="form-control" id="{{ field }}" name="{{ field }}" type="datetime-local"
+                   value="{{ request.form.get(field, old_value) }}" required>
+        </div>
+        {% endfor %}
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="examination_date">Examination date</label>
+            <input class="form-control" id="examination_date" name="examination_date" type="date"
+                   value="{{ request.form.get('examination_date', examination.examination_date.isoformat() if examination else '') }}" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="question_paper">Question paper (PDF, max 5 MB)</label>
+        <input class="form-control" id="question_paper" name="question_paper" type="file" accept=".pdf,application/pdf">
+        {% if examination and examination.question_paper_path %}
+            <div class="form-text">A PDF is already uploaded. Choose another file only to replace it.</div>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit" {% if not courses %}disabled{% endif %}>Save examination</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin_examinations') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

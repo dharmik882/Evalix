@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Evalix{% endblock %}
+
+{% block content %}
+    <h1>Welcome to Evalix</h1>
+    <p>Examination Management and Evaluation Portal</p>
+    <p><a href="{{ url_for('login') }}">Log in</a></p>
+    <p><a href="{{ url_for('register_student') }}">Register as a student</a></p>
+    <p><a href="{{ url_for('register_examiner') }}">Register as an examiner</a></p>
+{% endblock %}
