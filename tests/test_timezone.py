@@ -162,7 +162,7 @@ class ApplicationTimezoneTests(unittest.TestCase):
             self.base_time + timedelta(hours=1),
             self.base_time + timedelta(hours=2),
             self.base_time + timedelta(hours=3),
-            self.base_time + timedelta(days=2),
+            datetime(2032, 5, 10, 9, 0),
         )
         end_exam, _ = self.make_examination(
             "Slot Window End",
@@ -170,7 +170,7 @@ class ApplicationTimezoneTests(unittest.TestCase):
             self.base_time,
             self.base_time + timedelta(hours=1),
             self.base_time + timedelta(hours=2),
-            self.base_time + timedelta(days=3),
+            datetime(2032, 5, 10, 9, 0),
         )
         outside_exam, _ = self.make_examination(
             "Slot Window Closed",
@@ -178,15 +178,17 @@ class ApplicationTimezoneTests(unittest.TestCase):
             self.base_time + timedelta(hours=1),
             self.base_time + timedelta(hours=2),
             self.base_time + timedelta(hours=3),
-            self.base_time + timedelta(days=4),
+            datetime(2032, 5, 10, 9, 0),
         )
         self.login(self.examiner)
 
-        for examination, frozen_now in (
+        for index, (examination, frozen_now) in enumerate((
             (start_exam, self.base_time),
             (end_exam, self.base_time),
-        ):
-            slot_start = examination.booking_start + timedelta(minutes=10)
+        )):
+            slot_start = datetime.combine(
+                examination.examination_date, datetime.min.time()
+            ) + timedelta(hours=10 + index, minutes=10)
             with self.subTest(exam=examination.title, boundary=frozen_now):
                 with patch("app.application_now", return_value=frozen_now):
                     response = self.post_form(
@@ -254,7 +256,7 @@ class ApplicationTimezoneTests(unittest.TestCase):
                 self.base_time - timedelta(days=1),
                 booking_start,
                 booking_end,
-                self.base_time + timedelta(days=2 + index),
+                self.base_time + timedelta(days=9, hours=index),
             )
             with self.subTest(title=title, frozen_now=frozen_now):
                 with patch("app.application_now", return_value=frozen_now):

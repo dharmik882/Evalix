@@ -70,19 +70,23 @@ class StudentDashboardTests(unittest.TestCase):
         )
         db.session.add_all([self.examination, self.unpublished_examination])
         db.session.flush()
+        slot_start = datetime.combine(
+            self.examination.examination_date, datetime.min.time()
+        ) + timedelta(hours=10)
         self.slot = ExaminationSlot(
             examination_id=self.examination.id,
             examiner_id=self.examiner.id,
-            start_time=now + timedelta(days=4),
-            end_time=now + timedelta(days=4, minutes=30),
+            start_time=slot_start,
+            end_time=slot_start + timedelta(minutes=30),
             capacity=2,
             is_open=True,
         )
+        unapproved_slot_start = slot_start + timedelta(hours=1)
         self.unapproved_slot = ExaminationSlot(
             examination_id=self.examination.id,
             examiner_id=self.unapproved_examiner.id,
-            start_time=now + timedelta(days=4, hours=1),
-            end_time=now + timedelta(days=4, hours=1, minutes=30),
+            start_time=unapproved_slot_start,
+            end_time=unapproved_slot_start + timedelta(minutes=30),
             capacity=2,
             is_open=True,
         )

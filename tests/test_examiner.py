@@ -3,6 +3,7 @@ import re
 import unittest
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-secret-key"
@@ -63,8 +64,12 @@ class ExaminerDashboardTests(unittest.TestCase):
         self.slot = ExaminationSlot(
             examination_id=self.examination.id,
             examiner_id=self.examiner.id,
-            start_time=now + timedelta(days=2, hours=3),
-            end_time=now + timedelta(days=2, hours=3, minutes=30),
+            start_time=datetime.combine(
+                self.examination.examination_date, datetime.min.time()
+            ) + timedelta(hours=10),
+            end_time=datetime.combine(
+                self.examination.examination_date, datetime.min.time()
+            ) + timedelta(hours=10, minutes=30),
             capacity=2,
         )
         db.session.add(self.slot)
@@ -151,11 +156,13 @@ class ExaminerDashboardTests(unittest.TestCase):
         return booking
 
     def valid_slot_form(self, **overrides):
-        now = datetime.now().replace(second=0, microsecond=0)
+        slot_start = datetime.combine(
+            self.examination.examination_date, datetime.min.time()
+        ) + timedelta(hours=11)
         values = {
             "examination_id": str(self.examination.id),
-            "start_time": (now + timedelta(days=2, hours=1)).strftime("%Y-%m-%dT%H:%M"),
-            "end_time": (now + timedelta(days=2, hours=2)).strftime("%Y-%m-%dT%H:%M"),
+            "start_time": slot_start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": (slot_start + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"),
             "capacity": "3",
         }
         values.update(overrides)
@@ -271,81 +278,103 @@ class ExaminerDashboardTests(unittest.TestCase):
         )
         self.assertIn(b"slot creation period for this examination is closed", closed_period.data)
 
-    def test_examiner_cannot_create_slot_outside_booking_window(self):
-        cases = (
-            (
-                "at booking start",
-                self.examination.booking_start,
-                b"Slot start time must be after the booking window starts.",
-            ),
-            (
-                "before booking start",
-                self.examination.booking_start - timedelta(minutes=1),
-                b"Slot start time must be after the booking window starts.",
-            ),
-            (
-                "at booking end",
-                self.examination.booking_end,
-                b"Slot start time must be before the booking window ends.",
-            ),
-            (
-                "after booking end",
-                self.examination.booking_end + timedelta(minutes=1),
-                b"Slot start time must be before the booking window ends.",
-            ),
+    def test_examiner_can_create_slot_after_booking_window_on_exam_date(self):
+        slot_values = self.valid_slot_form()
+        start_time = datetime.fromisoformat(slot_values["start_time"])
+        self.assertGreater(start_time, self.examination.booking_end)
+        response = self.post_form(
+            "/examiner/slots/new", slot_values, follow_redirects=True
         )
-        for label, start_time, message in cases:
-            with self.subTest(boundary=label):
-                response = self.post_form(
-                    "/examiner/slots/new",
-                    self.valid_slot_form(
-                        start_time=start_time.strftime("%Y-%m-%dT%H:%M"),
-                        end_time=(start_time + timedelta(minutes=30)).strftime(
-                            "%Y-%m-%dT%H:%M"
-                        ),
+        self.assertEqual(response.status_code, 200)
+        created_slot = ExaminationSlot.query.filter_by(
+            examiner_id=self.examiner.id,
+            examination_id=self.examination.id,
+        ).order_by(ExaminationSlot.id.desc()).first()
+        self.assertEqual(created_slot.start_time.date(), self.examination.examination_date)
+
+    def test_examiner_rejects_slots_not_on_exam_date(self):
+        valid_start = datetime.fromisoformat(
+            self.valid_slot_form()["start_time"]
+        )
+        start_time = valid_start + timedelta(days=1)
+        response = self.post_form(
+            "/examiner/slots/new",
+            self.valid_slot_form(
+                start_time=start_time.strftime("%Y-%m-%dT%H:%M"),
+                end_time=(start_time + timedelta(minutes=30)).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+            ),
+            follow_redirects=True,
+        )
+        self.assertIn(b"Slots must take place on the examination date.", response.data)
+
+    def test_examiner_rejects_slot_that_is_not_in_the_future(self):
+        start_time = datetime.combine(
+            self.examination.examination_date, datetime.min.time()
+        ) + timedelta(hours=10)
+        frozen_now = start_time + timedelta(minutes=5)
+        self.examination.slot_creation_start = frozen_now - timedelta(hours=1)
+        self.examination.slot_creation_end = frozen_now + timedelta(hours=1)
+        db.session.commit()
+        with patch("app.application_now", return_value=frozen_now):
+            response = self.post_form(
+                "/examiner/slots/new",
+                self.valid_slot_form(
+                    start_time=start_time.strftime("%Y-%m-%dT%H:%M"),
+                    end_time=(start_time + timedelta(minutes=30)).strftime(
+                        "%Y-%m-%dT%H:%M"
                     ),
-                    follow_redirects=True,
-                )
-                self.assertIn(message, response.data)
+                ),
+                follow_redirects=True,
+            )
+        self.assertIn(b"Slot start time must be in the future.", response.data)
 
         self.assertEqual(
             ExaminationSlot.query.filter_by(examiner_id=self.examiner.id).count(),
             1,
         )
 
-    def test_examiner_cannot_update_slot_outside_booking_window(self):
-        cases = (
-            (
-                "at booking start",
-                self.examination.booking_start,
-                b"Slot start time must be after the booking window starts.",
-            ),
-            (
-                "at booking end",
-                self.examination.booking_end,
-                b"Slot start time must be before the booking window ends.",
-            ),
+    def test_examiner_can_update_slot_after_booking_window_on_exam_date(self):
+        start_time = datetime.combine(
+            self.examination.examination_date, datetime.min.time()
+        ) + timedelta(hours=12)
+        self.assertGreater(start_time, self.examination.booking_end)
+        response = self.post_form(
+            f"/examiner/slots/{self.slot.id}/edit",
+            {
+                "examination_id": str(self.examination.id),
+                "start_time": start_time.strftime("%Y-%m-%dT%H:%M"),
+                "end_time": (start_time + timedelta(minutes=30)).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+                "capacity": str(self.slot.capacity),
+            },
         )
+        self.assertEqual(response.status_code, 302)
+        db.session.refresh(self.slot)
+        self.assertEqual(self.slot.start_time, start_time)
+
+    def test_examiner_cannot_update_slot_to_another_date(self):
         original_start = self.slot.start_time
         original_end = self.slot.end_time
-        for label, start_time, message in cases:
-            with self.subTest(boundary=label):
-                response = self.post_form(
-                    f"/examiner/slots/{self.slot.id}/edit",
-                    {
-                        "examination_id": str(self.examination.id),
-                        "start_time": start_time.strftime("%Y-%m-%dT%H:%M"),
-                        "end_time": (start_time + timedelta(minutes=30)).strftime(
-                            "%Y-%m-%dT%H:%M"
-                        ),
-                        "capacity": str(self.slot.capacity),
-                    },
-                    follow_redirects=True,
-                )
-                self.assertIn(message, response.data)
-                db.session.refresh(self.slot)
-                self.assertEqual(self.slot.start_time, original_start)
-                self.assertEqual(self.slot.end_time, original_end)
+        start_time = original_start + timedelta(days=1)
+        response = self.post_form(
+            f"/examiner/slots/{self.slot.id}/edit",
+            {
+                "examination_id": str(self.examination.id),
+                "start_time": start_time.strftime("%Y-%m-%dT%H:%M"),
+                "end_time": (start_time + timedelta(minutes=30)).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+                "capacity": str(self.slot.capacity),
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Slots must take place on the examination date.", response.data)
+        db.session.refresh(self.slot)
+        self.assertEqual(self.slot.start_time, original_start)
+        self.assertEqual(self.slot.end_time, original_end)
 
     def test_examiner_cannot_create_overlapping_slots(self):
         overlapping_values = self.valid_slot_form(

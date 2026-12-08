@@ -1093,10 +1093,15 @@ def _slot_form_values(slot=None):
 
     if end_time <= start_time:
         return None, "Slot end time must be after its start time."
+    if (
+        start_time.date() != examination.examination_date
+        or end_time.date() != examination.examination_date
+    ):
+        return None, "Slots must take place on the examination date."
+    if start_time <= application_now():
+        return None, "Slot start time must be in the future."
     if start_time <= examination.booking_start:
         return None, "Slot start time must be after the booking window starts."
-    if start_time >= examination.booking_end:
-        return None, "Slot start time must be before the booking window ends."
     if capacity <= 0:
         return None, "Slot capacity must be greater than zero."
 

@@ -1,7 +1,7 @@
 import os
 import re
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 os.environ["DATABASE_URL"] = "sqlite://"
@@ -145,8 +145,12 @@ class EndToEndWorkflowTests(unittest.TestCase):
         slot = ExaminationSlot(
             examination_id=examination.id,
             examiner_id=examiner.id,
-            start_time=now + timedelta(days=4),
-            end_time=now + timedelta(days=4, minutes=30),
+            start_time=datetime.combine(
+                examination.examination_date, datetime.min.time()
+            ) + timedelta(hours=10),
+            end_time=datetime.combine(
+                examination.examination_date, datetime.min.time()
+            ) + timedelta(hours=10, minutes=30),
             capacity=capacity,
         )
         db.session.add(slot)
@@ -555,7 +559,9 @@ class EndToEndWorkflowTests(unittest.TestCase):
             ).count(),
             0,
         )
-        slot_start = now + timedelta(hours=12)
+        slot_start = datetime.combine(
+            examination.examination_date, datetime.min.time()
+        ) + timedelta(hours=12)
         slot_form = {
             "examination_id": str(examination.id),
             "start_time": slot_start.strftime("%Y-%m-%dT%H:%M"),
@@ -568,6 +574,7 @@ class EndToEndWorkflowTests(unittest.TestCase):
             examination_id=examination.id,
             examiner_id=self.examiner.id,
         ).one()
+        self.assertGreater(slot.start_time.date(), examination.booking_end.date())
         self.assertIn(
             b"Integrated Project Examination",
             self.client.get("/examiner/slots").data,
